@@ -119,8 +119,10 @@ class Game:
                     changed = True
         return tuple(state)
 
-    def moves(self, state):
-        """Yield (block_index, new_x, new_y, new_state) for every legal stop."""
+    def moves(self, state, ends_only=False):
+        """Yield (block_index, new_x, new_y, new_state) for every legal stop.
+        With ends_only, keep only the final stop of each slide and stops
+        that sit on a gate position."""
         exits = state.count(None)
         occ = 0
         for i, pos in enumerate(state):
@@ -132,15 +134,21 @@ class Game:
             table = self.masks[i]
             others = occ ^ table[pos]
             for ddx, ddy in self.dirs[i]:
+                stops = []
                 nx, ny = pos[0] + ddx, pos[1] + ddy
                 while True:
                     m = table.get((nx, ny))
                     if m is None or m & others:
                         break
-                    new = state[:i] + ((nx, ny),) + state[i + 1:]
-                    yield i, nx, ny, self._settle(new)
+                    stops.append((nx, ny))
                     nx += ddx
                     ny += ddy
+                if ends_only and stops:
+                    keep = [s for s in stops[:-1] if s in self.ready[i]]
+                    stops = keep + [stops[-1]]
+                for sx, sy in stops:
+                    new = state[:i] + ((sx, sy),) + state[i + 1:]
+                    yield i, sx, sy, self._settle(new)
 
     def apply_move(self, state, block_id, x, y):
         """Check one move from an output file and return the new state."""

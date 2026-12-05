@@ -35,7 +35,7 @@ def solve_complete(game, time_limit=55.0, log=None):
                 log(f"solved: {expanded} expansions, {len(best_g)} states seen")
             return "SOLVED", _path(parent, key)
         expanded += 1
-        if expanded % 500 == 0 and time.time() - t0 > time_limit:
+        if expanded % 100 == 0 and time.time() - t0 > time_limit:
             if log:
                 log(f"timeout: {expanded} expansions, {len(best_g)} states seen")
             return "TIMEOUT", None
