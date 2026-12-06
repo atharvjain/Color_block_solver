@@ -26,7 +26,7 @@ def main():
         if args.verbose:
             print(msg, file=sys.stderr)
 
-    with open(args.level) as f:
+    with open(args.level, encoding="utf-8-sig") as f:
         level = parse_level(f.read())
     game = Game(level)
 
@@ -34,9 +34,8 @@ def main():
     status, moves = SOLVERS[args.solver](game, time_limit=args.time_limit, log=log)
     log(f"{args.solver}: {status} in {time.time() - t0:.2f}s")
 
-    out = [f"STATUS: {status}"]
+    out = [f"STATUS: {status}", f"MOVES: {len(moves) if moves else 0}"]
     if status == "SOLVED":
-        out.append(f"MOVES: {len(moves)}")
         out += [f"{bid} {x} {y}" for bid, x, y in moves]
     text = "\n".join(out) + "\n"
     sys.stdout.write(text)
